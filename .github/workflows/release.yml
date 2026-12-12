@@ -2,11 +2,16 @@ name: Build and Release
 
 on:
   push:
+    branches: ["build/overlay-refactor-46ee1b0"]
     tags:
       - 'v*'
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   build:
+    needs: test
     runs-on: windows-latest
     permissions:
       contents: write
@@ -31,22 +36,29 @@ jobs:
           version: "latest"
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked
 
       - name: Build Executable
-        run: uv run build.py
+        run: uv run --locked build.py
 
       - name: Verify Build Artifact
         run: |
-          if (Test-Path "dist/PUBG_Map_Overlay.exe") {
-            echo "Executable found!"
-            ls dist/
-          } else {
-            echo "Executable NOT found!"
-            exit 1
+          $exe = Get-Item "dist/PUBG_Map_Overlay.exe" -ErrorAction Stop
+          $expected = uv run --locked python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          if (!$expected -or $exe.VersionInfo.ProductVersion -ne $expected) {
+            throw "Executable version mismatch"
           }
 
+      - name: Upload Windows build
+        if: github.ref_type == 'branch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUBG_Map_Overlay
+          path: dist/PUBG_Map_Overlay.exe
+          if-no-files-found: error
+
       - name: Release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/PUBG_Map_Overlay.exe

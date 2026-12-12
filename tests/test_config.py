@@ -42,7 +42,7 @@ class ConfigTests(unittest.TestCase):
         self.path.write_text(raw)
         config = load_config(self.path)
         self.assertEqual(config["Settings"]["mode"], "FHD")
-        self.assertEqual(config["Settings"]["version"], "1.1")
+        self.assertEqual(config["Settings"]["version"], "1.2")
         self.assertEqual(config.getfloat("Settings", "scale_factor"), 1)
         self.assertEqual(config.getint("Settings", "offset_x"), 0)
         self.assertEqual(config["Custom"]["x"], "yes")
@@ -61,3 +61,14 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_config(self.path)
         self.assertIn("99.0", self.path.read_text())
+
+    def test_released_12_loads_without_rewriting(self):
+        self.path.parent.mkdir()
+        raw = b"[Settings]\r\nversion=1.2\r\nmode=FHD\r\n[Hotkeys]\r\nextra_key=x\r\n"
+        self.path.write_bytes(raw)
+        config = load_config(self.path)
+        self.assertEqual(config["Settings"]["mode"], "FHD")
+        self.assertEqual(config["Settings"]["version"], "1.2")
+        self.assertEqual(self.path.read_bytes(), raw)
+        save_config(self.path, config)
+        self.assertEqual(load_config(self.path)["Hotkeys"]["extra_key"], "x")

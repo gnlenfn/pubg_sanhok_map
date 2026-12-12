@@ -18,7 +18,7 @@ def config_path():
     return base / "PUBG_Map_Overlay/config.ini"
 
 
-VERSION = "1.1"
+VERSION = "1.2"
 DEFAULTS = {"mode": "QHD", "scale_factor": "1.0", "offset_x": "0", "offset_y": "0"}
 
 
@@ -49,7 +49,7 @@ def load_config(path):
             config = configparser.ConfigParser(interpolation=None)
             repair = True
         version = config.get("Settings", "version", fallback="1.0")
-        if version not in ("1.0", VERSION):
+        if version not in ("1.0", "1.1", VERSION):
             raise ValueError(f"지원하지 않는 설정 버전입니다 ({version}). 원본 파일을 유지합니다.")
         repair |= version != VERSION
 

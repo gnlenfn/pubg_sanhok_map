@@ -4,7 +4,7 @@
 
 [main.py](main.py)는 Tk 실행 진입점이다. [app.py](pubg/app.py)는 앱 상태, 전역 단축키, 이벤트 처리를 담당한다. 아래 여섯 모듈은 앱 클래스를 가져오지 않는다.
 
-- [config.py](pubg/config.py)는 기존 INI를 기본값 위에 읽는다. 1.0 설정은 백업 후 1.1로 이전하고 저장 시 같은 디렉터리의 임시 파일과 교체한다.
+- [config.py](pubg/config.py)는 기존 INI를 기본값 위에 읽는다. 1.0·1.1 설정은 백업 후 1.2로 이전하고 저장 시 같은 디렉터리의 임시 파일과 교체한다.
 - [overlay.py](pubg/overlay.py)는 사녹 낙하 지점용 원의 크기와 위치를 계산하고 표시 이미지를 캐시한다.
 - [settings.py](pubg/settings.py)는 편집 중인 값을 보관한다. 저장 시 앱이 복사본을 검증하고 파일 저장 성공 후 적용한다.
 - [desktop.py](pubg/desktop.py)는 Windows 트레이를 생성하고 메뉴 이벤트를 Tk 루프로 전달한다.

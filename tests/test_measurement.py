@@ -5,9 +5,6 @@ from unittest.mock import Mock, patch
 from pubg.app import OverlayApp, keyboard
 
 
-canonical = keyboard.Listener.canonical
-
-
 class MeasurementTests(unittest.TestCase):
     def setUp(self):
         app = self.app = OverlayApp.__new__(OverlayApp)
@@ -74,11 +71,11 @@ class MeasurementTests(unittest.TestCase):
             self.assertNotEqual(self.app.phase, "measure")
             self.app.finish_measurement()
 
-    @patch("pubg.app.keyboard.Listener")
-    def test_shortcuts(self, listener):
+    @patch.object(keyboard.Listener, "start")
+    @patch("pubg.hotkeys.keyboard.Listener", wraps=keyboard.Listener)
+    def test_shortcuts(self, listener, _start):
         app = self.app
         app.setup_hotkeys()
-        listener.return_value.canonical.side_effect = lambda key: canonical(listener.return_value, key)
         press = listener.call_args.kwargs["on_press"]
         release = listener.call_args.kwargs["on_release"]
         press(keyboard.Key.alt)
